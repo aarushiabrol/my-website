@@ -1,4 +1,5 @@
-<!DOCTYPE html>
+
+        <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
@@ -78,6 +79,806 @@
             to { opacity: 1; }
         }
         
+        .chat-message {
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .risk-safe { background: linear-gradient(135deg, #10b981, #059669); }
+        .risk-moderate { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .risk-risky { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: rgba(156, 163, 175, 0.5);
+            border-radius: 20px;
+        }
+        
+        .dark body { background-color: #0f172a; color: #e2e8f0; }
+        .dark .bg-white { background-color: #1e293b; }
+        .dark .bg-gray-50 { background-color: #0f172a; }
+        .dark .text-gray-800 { color: #f1f5f9; }
+        .dark .text-gray-600 { color: #94a3b8; }
+        .dark .text-gray-700 { color: #cbd5e1; }
+        .dark .border-gray-200 { border-color: #334155; }
+        .dark .bg-gray-100 { background-color: #334155; }
+        .dark .bg-gray-200 { background-color: #475569; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 transition-colors duration-300">
+
+    <!-- Navbar -->
+    <nav class="gradient-bg text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white/20 p-2 rounded-lg">
+                        <i class="fas fa-shield-alt text-xl"></i>
+                    </div>
+                    <span class="text-xl font-bold tracking-tight">SafeTour 360</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="themeToggle" class="p-2 rounded-lg bg-white/20 hover:bg-white/30 transition">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Smart Search Section -->
+    <section class="gradient-bg pt-8 pb-12">
+        <div class="max-w-3xl mx-auto px-4">
+            <div class="text-center mb-6">
+                <h1 class="text-3xl md:text-4xl font-bold text-white mb-2">Travel Safe, Anywhere</h1>
+                <p class="text-white/80">Check safety scores for any area in India</p>
+            </div>
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i class="fas fa-search text-gray-400 text-lg"></i>
+                </div>
+                <input type="text" id="smartSearch" placeholder="Search area (e.g., Connaught Place, Delhi...)" 
+                    class="w-full pl-12 pr-4 py-4 rounded-2xl shadow-2xl text-lg focus:outline-none focus:ring-4 focus:ring-white/30 transition glass text-gray-800 dark:text-white placeholder-gray-500">
+                <button onclick="performSearch()" class="absolute right-2 top-2 bottom-2 px-6 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-xl font-semibold hover:shadow-lg transition">
+                    Check
+                </button>
+            </div>
+            
+            <!-- Search Results -->
+            <div id="searchResults" class="hidden mt-4 glass rounded-2xl p-6 shadow-xl fade-in">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="text-center p-3 bg-white/50 dark:bg-slate-800/50 rounded-xl">
+                        <i class="fas fa-users text-blue-500 text-2xl mb-2"></i>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">Crowd Level</p>
+                        <p id="searchCrowd" class="font-bold text-lg">--</p>
+                    </div>
+                    <div class="text-center p-3 bg-white/50 dark:bg-slate-800/50 rounded-xl">
+                        <i class="fas fa-shield-alt text-green-500 text-2xl mb-2"></i>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">Safety Score</p>
+                        <p id="searchSafety" class="font-bold text-lg">--</p>
+                    </div>
+                    <div class="text-center p-3 bg-white/50 dark:bg-slate-800/50 rounded-xl">
+                        <i class="fas fa-map-marker-alt text-purple-500 text-2xl mb-2"></i>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">Area Type</p>
+                        <p id="searchType" class="font-bold text-lg">--</p>
+                    </div>
+                    <div class="text-center p-3 bg-white/50 dark:bg-slate-800/50 rounded-xl">
+                        <i class="fas fa-clock text-orange-500 text-2xl mb-2"></i>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">Best Time</p>
+                        <p id="searchTime" class="font-bold text-lg">--</p>
+                    </div>
+                </div>
+                <div class="mt-4 p-4 bg-yellow-50 dark:bg-yellow-900/30 rounded-xl border border-yellow-200 dark:border-yellow-800">
+                    <p id="searchMessage" class="text-sm text-yellow-800 dark:text-yellow-200 flex items-start">
+                        <i class="fas fa-info-circle mr-2 mt-0.5"></i>
+                        <span>Enter an area name to see safety insights</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hero Stats -->
+    <section class="py-8 bg-white dark:bg-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-3 gap-4 text-center">
+            <div>
+                <p class="text-2xl font-bold text-purple-600">24/7</p>
+                <p class="text-xs text-gray-600 dark:text-gray-400">Emergency Support</p>
+            </div>
+            <div>
+                <p class="text-2xl font-bold text-blue-600">100+</p>
+                <p class="text-xs text-gray-600 dark:text-gray-400">Cities Covered</p>
+            </div>
+            <div>
+                <p class="text-2xl font-bold text-green-600">50K+</p>
+                <p class="text-xs text-gray-600 dark:text-gray-400">Safe Routes</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOS Section -->
+    <section id="sos" class="py-12 md:py-16 bg-gray-50 dark:bg-slate-900">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold mb-2">Emergency SOS</h2>
+                <p class="text-gray-600 dark:text-gray-400">One tap to alert your emergency contacts</p>
+            </div>
+            
+            <div class="glass rounded-3xl shadow-2xl p-8 md:p-12 text-center bg-white dark:bg-slate-800">
+                <button id="sosBtn" class="sos-pulse bg-gradient-to-br from-red-500 to-red-700 text-white w-48 h-48 rounded-full text-2xl font-bold shadow-2xl transform transition hover:scale-105 active:scale-95 flex flex-col items-center justify-center mx-auto mb-8">
+                    <i class="fas fa-exclamation-triangle text-4xl mb-2"></i>
+                    <span>SOS</span>
+                </button>
+                
+                <div id="sosStatus" class="hidden">
+                    <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
+                        <div class="flex items-center justify-center mb-4">
+                            <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-red-600 mr-3"></div>
+                            <span class="text-red-700 dark:text-red-400 font-semibold">Sending emergency alerts...</span>
+                        </div>
+                        <div id="alertSteps" class="space-y-2 text-left max-w-md mx-auto text-sm">
+                            <div class="flex items-center text-green-600 dark:text-green-400">
+                                <i class="fas fa-check-circle mr-2"></i>
+                                <span>Contacting Emergency Services</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="sosSuccess" class="hidden">
+                    <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6 fade-in">
+                        <i class="fas fa-check-circle text-green-500 text-5xl mb-4"></i>
+                        <h3 class="text-xl font-bold text-green-800 dark:text-green-400 mb-2">Emergency Alert Sent!</h3>
+                        <p class="text-green-700 dark:text-green-300 mb-4">Your emergency contacts have been notified with your location.</p>
+                        <div class="bg-white dark:bg-slate-700 rounded-lg p-4 text-left">
+                            <p class="text-sm font-semibold mb-2 text-gray-800 dark:text-gray-200">Notified Contacts:</p>
+                            <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+                                <li class="flex items-center"><i class="fas fa-user-circle text-blue-500 mr-2"></i> Mom - SMS Sent</li>
+                                <li class="flex items-center"><i class="fas fa-user-circle text-blue-500 mr-2"></i> Sister - Call Initiated</li>
+                                <li class="flex items-center"><i class="fas fa-building text-red-500 mr-2"></i> Local Police - Alert Received</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Location Simulation -->
+    <section id="tracking" class="py-12 md:py-16 bg-white dark:bg-slate-800">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold mb-2">Live Journey Simulation</h2>
+                <p class="text-gray-600 dark:text-gray-400">Simulate your travel route with real-time safety updates</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="glass rounded-2xl shadow-xl p-4 bg-gray-50 dark:bg-slate-700 h-80 relative overflow-hidden">
+                    <iframe id="simMap" src="https://maps.google.com/maps?q=28.6139,77.2090&z=14&output=embed" class="w-full h-full rounded-xl"></iframe>
+                    <div id="simOverlay" class="absolute inset-0 bg-black/50 flex items-center justify-center rounded-xl">
+                        <p class="text-white font-semibold">Start simulation to view journey</p>
+                    </div>
+                </div>
+                
+                <div class="glass rounded-2xl shadow-xl p-6 bg-white dark:bg-slate-800">
+                    <div class="space-y-4">
+                        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-sm font-medium text-blue-800 dark:text-blue-400">Current Position</span>
+                                <span id="simStatus" class="text-xs bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400 px-2 py-1 rounded">Stopped</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-sm">
+                                <div>
+                                    <span class="text-gray-600 dark:text-gray-400">Lat:</span>
+                                    <span id="simLat" class="font-mono font-semibold text-blue-700 dark:text-blue-400">--</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-600 dark:text-gray-400">Lng:</span>
+                                    <span id="simLng" class="font-mono font-semibold text-blue-700 dark:text-blue-400">--</span>
+                                </div>
+                            </div>
+                            <div class="mt-2 text-sm">
+                                <span class="text-gray-600 dark:text-gray-400">Location:</span>
+                                <span id="simLocation" class="font-semibold text-gray-800 dark:text-gray-200">--</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-3">
+                            <button id="startSim" onclick="startSimulation()" class="flex-1 bg-gradient-to-r from-blue-500 to-blue-700 text-white py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition flex items-center justify-center space-x-2">
+                                <i class="fas fa-play"></i>
+                                <span>Start Journey</span>
+                            </button>
+                            <button id="stopSim" onclick="stopSimulation()" class="hidden flex-1 bg-gradient-to-r from-red-500 to-red-700 text-white py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition flex items-center justify-center space-x-2">
+                                <i class="fas fa-stop"></i>
+                                <span>Stop</span>
+                            </button>
+                        </div>
+                        
+                        <div id="safetyAlert" class="hidden bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3 flex items-start space-x-3">
+                            <i class="fas fa-exclamation-triangle text-yellow-600 dark:text-yellow-400 mt-0.5"></i>
+                            <p class="text-sm text-yellow-800 dark:text-yellow-200">Entering moderate risk zone. Stay alert.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Route Safety -->
+    <section id="route" class="py-12 md:py-16 bg-gray-50 dark:bg-slate-900">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold mb-2">Route Safety Checker</h2>
+                <p class="text-gray-600 dark:text-gray-400">Check safety levels before you travel</p>
+            </div>
+            
+            <div class="glass rounded-2xl shadow-xl p-6 md:p-8 bg-white dark:bg-slate-800">
+                <div class="grid md:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">From</label>
+                        <div class="relative">
+                            <i class="fas fa-map-marker-alt absolute left-3 top-3.5 text-gray-400"></i>
+                            <input type="text" id="routeFrom" placeholder="Starting point" class="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition bg-white dark:bg-slate-700 text-gray-800 dark:text-gray-200">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">To</label>
+                        <div class="relative">
+                            <i class="fas fa-flag-checkered absolute left-3 top-3.5 text-gray-400"></i>
+                            <input type="text" id="routeTo" placeholder="Destination" class="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition bg-white dark:bg-slate-700 text-gray-800 dark:text-gray-200">
+                        </div>
+                    </div>
+                </div>
+                
+                <button onclick="checkRoute()" class="w-full bg-gradient-to-r from-purple-500 to-purple-700 text-white py-4 rounded-xl font-semibold shadow-lg hover:shadow-xl transition flex items-center justify-center space-x-2">
+                    <i class="fas fa-route"></i>
+                    <span>Analyze Route Safety</span>
+                </button>
+                
+                <div id="routeResult" class="hidden mt-6 fade-in">
+                    <div class="rounded-2xl overflow-hidden shadow-lg">
+                        <div id="routeHeader" class="p-6 text-white text-center risk-safe">
+                            <i id="routeIcon" class="fas fa-shield-alt text-5xl mb-3"></i>
+                            <h3 id="routeTitle" class="text-2xl font-bold">Safe Route</h3>
+                            <p id="routeDesc" class="text-white/90">Recommended for travel</p>
+                        </div>
+                        <div class="bg-white dark:bg-slate-700 p-6">
+                            <div class="grid grid-cols-3 gap-4 mb-4">
+                                <div class="text-center p-3 bg-gray-50 dark:bg-slate-600 rounded-lg">
+                                    <i class="fas fa-road text-blue-500 text-xl mb-1"></i>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400">Distance</p>
+                                    <p id="routeDist" class="font-bold text-gray-800 dark:text-gray-200">5.2 km</p>
+                                </div>
+                                <div class="text-center p-3 bg-gray-50 dark:bg-slate-600 rounded-lg">
+                                    <i class="fas fa-clock text-green-500 text-xl mb-1"></i>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400">Duration</p>
+                                    <p id="routeTime" class="font-bold text-gray-800 dark:text-gray-200">18 min</p>
+                                </div>
+                                <div class="text-center p-3 bg-gray-50 dark:bg-slate-600 rounded-lg">
+                                    <i class="fas fa-users text-purple-500 text-xl mb-1"></i>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400">Crowd</p>
+                                    <p id="routeCrowd" class="font-bold text-gray-800 dark:text-gray-200">Moderate</p>
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Safety Tips:</p>
+                                <ul id="routeTips" class="text-sm text-gray-600 dark:text-gray-400 space-y-1"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Incident Reporting -->
+    <section id="reports" class="py-12 md:py-16 bg-white dark:bg-slate-800">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold mb-2">Incident Reporting</h2>
+                <p class="text-gray-600 dark:text-gray-400">Help keep the community safe</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="glass rounded-2xl shadow-xl p-6 bg-white dark:bg-slate-800">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800 dark:text-gray-200">Submit Report</h3>
+                    <form id="reportForm" onsubmit="submitReport(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Location</label>
+                            <div class="relative">
+                                <i class="fas fa-map-pin absolute left-3 top-3.5 text-gray-400"></i>
+                                <input type="text" id="reportLocation" placeholder="e.g., Connaught Place, Delhi" required class="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent transition bg-white dark:bg-slate-700 text-gray-800 dark:text-gray-200">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Incident Type</label>
+                            <select id="reportType" required class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent transition bg-white dark:bg-slate-700 text-gray-800 dark:text-gray-200">
+                                <option value="">Select type</option>
+                                <option value="harassment">Harassment</option>
+                                <option value="stalking">Stalking</option>
+                                <option value="theft">Theft/Robbery</option>
+                                <option value="unsafe">Unsafe Area</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Description</label>
+                            <textarea id="reportDesc" rows="3" placeholder="Describe what happened..." required class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent transition bg-white dark:bg-slate-700 text-gray-800 dark:text-gray-200 resize-none"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition flex items-center justify-center space-x-2">
+                            <i class="fas fa-paper-plane"></i>
+                            <span>Submit Report</span>
+                        </button>
+                    </form>
+                    
+                    <div id="reportSuccess" class="hidden mt-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4 text-center fade-in">
+                        <i class="fas fa-check-circle text-green-500 text-2xl mb-2"></i>
+                        <p class="text-green-700 dark:text-green-400 font-medium">Report submitted successfully!</p>
+                    </div>
+                </div>
+                
+                <div class="glass rounded-2xl shadow-xl p-6 bg-white dark:bg-slate-800">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800 dark:text-gray-200">Recent Reports</h3>
+                    <div id="reportsList" class="space-y-3 max-h-96 overflow-y-auto custom-scrollbar pr-2">
+                        <!-- Default reports -->
+                        <div class="bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-gray-600 rounded-xl p-4 slide-up">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400 text-xs font-medium px-2 py-1 rounded">Harassment</span>
+                                <span class="text-xs text-gray-500">2 hours ago</span>
+                            </div>
+                            <p class="text-sm text-gray-700 dark:text-gray-300 mb-1"><i class="fas fa-map-marker-alt text-gray-400 mr-1"></i> Connaught Place, Delhi</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Group creating nuisance near Palika Bazaar entrance after 8 PM.</p>
+                        </div>
+                        
+                        <div class="bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-gray-600 rounded-xl p-4 slide-up">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-400 text-xs font-medium px-2 py-1 rounded">Unsafe Area</span>
+                                <span class="text-xs text-gray-500">5 hours ago</span>
+                            </div>
+                            <p class="text-sm text-gray-700 dark:text-gray-300 mb-1"><i class="fas fa-map-marker-alt text-gray-400 mr-1"></i> Bandra Station, Mumbai</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Poor lighting on west side exit. Recommended to use east exit at night.</p>
+                        </div>
+                        
+                        <div class="bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-gray-600 rounded-xl p-4 slide-up">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-400 text-xs font-medium px-2 py-1 rounded">Stalking</span>
+                                <span class="text-xs text-gray-500">1 day ago</span>
+                            </div>
+                            <p class="text-sm text-gray-700 dark:text-gray-300 mb-1"><i class="fas fa-map-marker-alt text-gray-400 mr-1"></i> MG Road, Bangalore</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Suspicious person reported following women near metro construction area.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="gradient-bg text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="flex justify-center items-center space-x-3 mb-4">
+                <i class="fas fa-shield-alt text-2xl"></i>
+                <span class="text-xl font-bold">SafeTour 360</span>
+            </div>
+            <p class="text-white/80 text-sm mb-2">Emergency: <span class="font-bold">112</span> | Women Helpline: <span class="font-bold">1091</span></p>
+            <p class="text-white/60 text-xs">&copy; 2024 SafeTour 360. Stay Safe, Stay Strong.</p>
+        </div>
+    </footer>
+
+    <!-- Chatbot Lisa -->
+    <div id="chatContainer" class="fixed bottom-4 right-4 z-50">
+        <!-- Chat Button -->
+        <button onclick="toggleChat()" class="bg-gradient-to-r from-purple-600 to-blue-600 text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center hover:scale-110 transition transform">
+            <i class="fas fa-comments text-2xl"></i>
+        </button>
+        
+        <!-- Chat Window -->
+        <div id="chatWindow" class="hidden absolute bottom-16 right-0 w-80 md:w-96 h-[500px] bg-white dark:bg-slate-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 fade-in">
+            <!-- Header -->
+            <div class="gradient-bg p-4 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white/20 w-10 h-10 rounded-full flex items-center justify-center">
+                        <i class="fas fa-robot text-white"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold">Lisa</h4>
+                        <p class="text-white/70 text-xs">AI Safety Assistant</p>
+                    </div>
+                </div>
+                <button onclick="toggleChat()" class="text-white/70 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <!-- Messages -->
+            <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 dark:bg-slate-900 custom-scrollbar">
+                <div class="flex items-start space-x-2">
+                    <div class="bg-purple-100 dark:bg-purple-900/30 p-3 rounded-2xl rounded-tl-none max-w-[80%]">
+                        <p class="text-sm text-gray-800 dark:text-gray-200">Hi! I'm Lisa, your safety companion. How can I help you today?</p>
+                        <span class="text-xs text-gray-500 mt-1 block">Just now</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Input -->
+            <div class="p-4 bg-white dark:bg-slate-800 border-t border-gray-200 dark:border-gray-700">
+                <div class="flex space-x-2">
+                    <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="handleChatKey(event)"
+                        class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-full focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-slate-700 text-gray-800 dark:text-gray-200 text-sm">
+                    <button onclick="sendMessage()" class="bg-gradient-to-r from-purple-600 to-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:shadow-lg transition">
+                        <i class="fas fa-paper-plane text-sm"></i>
+                    </button>
+                </div>
+                <div class="flex justify-center mt-2 space-x-2">
+                    <button onclick="quickReply('I feel unsafe')" class="text-xs bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-400 px-3 py-1 rounded-full hover:bg-gray-200 dark:hover:bg-slate-600 transition">I feel unsafe</button>
+                    <button onclick="quickReply('Is this area safe?')" class="text-xs bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-400 px-3 py-1 rounded-full hover:bg-gray-200 dark:hover:bg-slate-600 transition">Is this area safe?</button>
+                    <button onclick="quickReply('Safety tips')" class="text-xs bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-400 px-3 py-1 rounded-full hover:bg-gray-200 dark:hover:bg-slate-600 transition">Safety tips</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const html = document.documentElement;
+        
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            html.classList.add('dark');
+            themeIcon.classList.replace('fa-moon', 'fa-sun');
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            if (html.classList.contains('dark')) {
+                localStorage.theme = 'dark';
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                localStorage.theme = 'light';
+                themeIcon.classList.replace('fa-sun', 'fa-moon');
+            }
+        });
+
+        // Smart Search Dataset
+        const areaDatabase = {
+            'delhi': { crowd: 'High', safety: 'Moderate', type: 'Busy Urban', time: '6 AM - 8 PM', msg: 'Stay alert in crowded places. Keep belongings secure.' },
+            'connaught': { crowd: 'Very High', safety: 'Moderate', type: 'Commercial Hub', time: '10 AM - 9 PM', msg: 'Very crowded during peak hours. Use designated crossings.' },
+            'cp': { crowd: 'Very High', safety: 'Moderate', type: 'Commercial Hub', time: '10 AM - 9 PM', msg: 'Very crowded during peak hours. Use designated crossings.' },
+            'mumbai': { crowd: 'High', safety: 'Moderate', type: 'Metropolitan', time: 'Always Busy', msg: 'Local trains can get extremely crowded. Be cautious at night.' },
+            'bandra': { crowd: 'High', safety: 'Safe', type: 'Residential/Commercial', time: '24 Hours', msg: 'Generally safe with active police patrolling.' },
+            'bangalore': { crowd: 'Moderate', safety: 'Safe', type: 'Tech Hub', time: '7 AM - 10 PM', msg: 'Good IT corridor security. Avoid isolated tech parks after midnight.' },
+            'mg road': { crowd: 'High', safety: 'Moderate', type: 'Shopping District', time: '10 AM - 10 PM', msg: 'Busy shopping area. Watch out for pickpockets.' },
+            'chandigarh': { crowd: 'Moderate', safety: 'Safe', type: 'Planned City', time: '24 Hours', msg: 'One of India\'s safest cities. Well-lit sectors.' },
+            'sector 17': { crowd: 'High', safety: 'Safe', type: 'Commercial', time: '10 AM - 9 PM', msg: 'Safe shopping area with good police presence.' },
+            'hyderabad': { crowd: 'Moderate', safety: 'Moderate', type: 'Historic/IT', time: '8 AM - 9 PM', msg: 'Old city areas can be crowded. New city areas are safer.' },
+            'chennai': { crowd: 'Moderate', safety: 'Safe', type: 'Cultural Hub', time: '6 AM - 9 PM', msg: 'Generally safe. Auto drivers are helpful but fix rates beforehand.' },
+            'kolkata': { crowd: 'High', safety: 'Moderate', type: 'Cultural City', time: 'Always Busy', msg: 'Crowded but relatively safe. Avoid deserted areas at night.' },
+            'pune': { crowd: 'Moderate', safety: 'Safe', type: 'Education Hub', time: '7 AM - 10 PM', msg: 'Student-friendly city. Koregaon Park area is well-monitored.' },
+            'jaipur': { crowd: 'High', safety: 'Moderate', type: 'Tourist City', time: '9 AM - 7 PM', msg: 'Tourist areas are safe. Beware of touts near monuments.' },
+            'goa': { crowd: 'Moderate', safety: 'Moderate', type: 'Beach/Tourist', time: '24 Hours', msg: 'Beach areas are safe but avoid isolated beaches at night.' }
+        };
+
+        function performSearch() {
+            const query = document.getElementById('smartSearch').value.toLowerCase().trim();
+            const resultsDiv = document.getElementById('searchResults');
+            
+            if (!query) return;
+            
+            let data = null;
+            for (let key in areaDatabase) {
+                if (query.includes(key)) {
+                    data = areaDatabase[key];
+                    break;
+                }
+            }
+            
+            if (!data) {
+                data = { 
+                    crowd: 'Moderate', 
+                    safety: 'Moderate', 
+                    type: 'Mixed Area', 
+                    time: 'Daytime Preferred', 
+                    msg: 'Limited data available. Stick to main roads and stay alert.' 
+                };
+            }
+            
+            document.getElementById('searchCrowd').textContent = data.crowd;
+            document.getElementById('searchSafety').textContent = data.safety;
+            document.getElementById('searchType').textContent = data.type;
+            document.getElementById('searchTime').textContent = data.time;
+            document.getElementById('searchMessage').innerHTML = <i class="fas fa-info-circle mr-2 mt-0.5"></i><span>${data.msg}</span>;
+            
+            resultsDiv.classList.remove('hidden');
+        }
+
+        // SOS Functionality
+        const sosBtn = document.getElementById('sosBtn');
+        const sosStatus = document.getElementById('sosStatus');
+        const sosSuccess = document.getElementById('sosSuccess');
+        const alertSteps = document.getElementById('alertSteps');
+        
+        sosBtn.addEventListener('click', () => {
+            alert('🚨 EMERGENCY TRIGGERED!\n\nYour location is being shared with emergency contacts.');
+            sosBtn.classList.add('hidden');
+            sosStatus.classList.remove('hidden');
+            
+            const steps = [
+                { icon: 'fa-check-circle', color: 'text-green-600 dark:text-green-400', text: 'Sending SMS to Emergency Contacts' },
+                { icon: 'fa-check-circle', color: 'text-blue-600 dark:text-blue-400', text: 'Sharing Live Location' },
+                { icon: 'fa-check-circle', color: 'text-purple-600 dark:text-purple-400', text: 'Recording Audio Evidence' }
+            ];
+            
+            let i = 0;
+            const interval = setInterval(() => {
+                if (i < steps.length) {
+                    const step = steps[i];
+                    const div = document.createElement('div');
+                    div.className = flex items-center ${step.color} fade-in;
+                    div.innerHTML = <i class="fas ${step.icon} mr-2"></i><span>${step.text}</span>;
+                    alertSteps.appendChild(div);
+                    i++;
+                } else {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        sosStatus.classList.add('hidden');
+                        sosSuccess.classList.remove('hidden');
+                    }, 800);
+                }
+            }, 800);
+        });
+
+        // Location Simulation
+        const simCoords = [
+            { lat: 28.6139, lng: 77.2090, name: "India Gate, Delhi" },
+            { lat: 28.6145, lng: 77.2100, name: "Near India Gate" },
+            { lat: 28.6150, lng: 77.2110, name: "Tilak Marg" },
+            { lat: 28.6160, lng: 77.2120, name: "ITO Crossing" },
+            { lat: 28.6170, lng: 77.2130, name: "Delhi High Court Area" },
+            { lat: 28.6180, lng: 77.2140, name: "Supreme Court Vicinity" }
+        ];
+        
+        let simInterval = null;
+        let simIndex = 0;
+        
+        function startSimulation() {
+            document.getElementById('startSim').classList.add('hidden');
+            document.getElementById('stopSim').classList.remove('hidden');
+            document.getElementById('simOverlay').classList.add('hidden');
+            document.getElementById('simStatus').textContent = 'Active';
+            document.getElementById('simStatus').className = 'text-xs bg-green-500 text-white px-2 py-1 rounded';
+            
+            simInterval = setInterval(() => {
+                const coord = simCoords[simIndex];
+                document.getElementById('simLat').textContent = coord.lat.toFixed(4);
+                document.getElementById('simLng').textContent = coord.lng.toFixed(4);
+                document.getElementById('simLocation').textContent = coord.name;
+                document.getElementById('simMap').src = https://maps.google.com/maps?q=${coord.lat},${coord.lng}&z=16&output=embed;
+                
+                if (simIndex === 3) {
+                    document.getElementById('safetyAlert').classList.remove('hidden');
+                } else {
+                    document.getElementById('safetyAlert').classList.add('hidden');
+                }
+                
+                simIndex = (simIndex + 1) % simCoords.length;
+            }, 3000);
+        }
+        
+        function stopSimulation() {
+            clearInterval(simInterval);
+            document.getElementById('startSim').classList.remove('hidden');
+            document.getElementById('stopSim').classList.add('hidden');
+            document.getElementById('simStatus').textContent = 'Stopped';
+            document.getElementById('simStatus').className = 'text-xs bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400 px-2 py-1 rounded';
+            document.getElementById('safetyAlert').classList.add('hidden');
+            simIndex = 0;
+        }
+
+        // Route Safety
+        function checkRoute() {
+            const from = document.getElementById('routeFrom').value;
+            const to = document.getElementById('routeTo').value;
+            
+            if (!from || !to) {
+                alert('Please enter both locations');
+                return;
+            }
+            
+            const risks = [
+                { class: 'risk-safe', icon: 'fa-shield-alt', title: 'Safe Route', desc: 'Recommended for travel', tips: ['Well-lit streets', 'Active police patrolling', 'CCTV coverage available'] },
+                { class: 'risk-moderate', icon: 'fa-exclamation-triangle', title: 'Moderate Risk', desc: 'Exercise caution', tips: ['Some areas poorly lit', 'Avoid using headphones', 'Share location with contacts'] },
+                { class: 'risk-risky', icon: 'fa-skull-crossbones', title: 'High Risk', desc: 'Not recommended at night', tips: ['Isolated areas', 'Recent incidents reported', 'Use alternative route'] }
+            ];
+            
+            const risk = risks[Math.floor(Math.random() * risks.length)];
+            const dist = (Math.random() * 8 + 2).toFixed(1);
+            const time = Math.round(dist * 3);
+            const crowds = ['Low', 'Moderate', 'High'];
+            const crowd = crowds[Math.floor(Math.random() * crowds.length)];
+            
+            document.getElementById('routeHeader').className = p-6 text-white text-center ${risk.class};
+            document.getElementById('routeIcon').className = fas ${risk.icon} text-5xl mb-3;
+            document.getElementById('routeTitle').textContent = risk.title;
+            document.getElementById('routeDesc').textContent = risk.desc;
+            document.getElementById('routeDist').textContent = ${dist} km;
+            document.getElementById('routeTime').textContent = ${time} min;
+            document.getElementById('routeCrowd').textContent = crowd;
+            
+            const tipsHtml = risk.tips.map(tip => 
+                <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-0.5"></i>${tip}</li>
+            ).join('');
+            document.getElementById('routeTips').innerHTML = tipsHtml;
+            
+            document.getElementById('routeResult').classList.remove('hidden');
+        }
+
+        // Incident Reporting
+        function submitReport(e) {
+            e.preventDefault();
+            
+            const location = document.getElementById('reportLocation').value;
+            const type = document.getElementById('reportType').value;
+            const desc = document.getElementById('reportDesc').value;
+            
+            const typeColors = {
+                harassment: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400',
+                stalking: 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-400',
+                theft: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-400',
+                unsafe: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-400',
+                other: 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-400'
+            };
+            
+            const typeLabels = {
+                harassment: 'Harassment',
+                stalking: 'Stalking',
+                theft: 'Theft/Robbery',
+                unsafe: 'Unsafe Area',
+                other: 'Other'
+            };
+            
+            const reportCard = document.createElement('div');
+            reportCard.className = 'bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-gray-600 rounded-xl p-4 fade-in';
+            reportCard.innerHTML = `
+                <div class="flex justify-between items-start mb-2">
+                    <span class="${typeColors[type]} text-xs font-medium px-2 py-1 rounded">${typeLabels[type]}</span>
+                    <span class="text-xs text-gray-500">Just now</span>
+                </div>
+                <p class="text-sm text-gray-700 dark:text-gray-300 mb-1"><i class="fas fa-map-marker-alt text-gray-400 mr-1"></i> ${location}</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">${desc}</p>
+            `;
+            
+            const list = document.getElementById('reportsList');
+            list.insertBefore(reportCard, list.firstChild);
+            
+            // Save to localStorage
+            const reports = JSON.parse(localStorage.getItem('safetour_reports') || '[]');
+            reports.unshift({ location, type, desc, time: new Date().toISOString() });
+            localStorage.setItem('safetour_reports', JSON.stringify(reports.slice(0, 20)));
+            
+            document.getElementById('reportSuccess').classList.remove('hidden');
+            document.getElementById('reportForm').reset();
+            
+            setTimeout(() => {
+                document.getElementById('reportSuccess').classList.add('hidden');
+            }, 3000);
+        }
+
+        // Load saved reports
+        window.addEventListener('load', () => {
+            const saved = JSON.parse(localStorage.getItem('safetour_reports') || '[]');
+            saved.forEach(report => {
+                // Add to UI if needed (skipping for brevity, default reports suffice for demo)
+            });
+        });
+
+        // Chatbot Lisa
+        function toggleChat() {
+            const window = document.getElementById('chatWindow');
+            window.classList.toggle('hidden');
+        }
+        
+        function handleChatKey(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+        
+        function quickReply(text) {
+            document.getElementById('chatInput').value = text;
+            sendMessage();
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            const messages = document.getElementById('chatMessages');
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            // User message
+            const userDiv = document.createElement('div');
+            userDiv.className = 'flex items-end justify-end space-x-2 fade-in';
+            userDiv.innerHTML = `
+                <div class="bg-blue-600 text-white p-3 rounded-2xl rounded-tr-none max-w-[80%]">
+                    <p class="text-sm">${text}</p>
+                    <span class="text-xs text-blue-200 mt-1 block text-right">${time}</span>
+                </div>
+            `;
+            messages.appendChild(userDiv);
+            input.value = '';
+            messages.scrollTop = messages.scrollHeight;
+            
+            // Typing indicator
+            setTimeout(() => {
+                const typingDiv = document.createElement('div');
+                typingDiv.id = 'typing';
+                typingDiv.className = 'flex items-start space-x-2 fade-in';
+                typingDiv.innerHTML = `
+                    <div class="bg-purple-100 dark:bg-purple-900/30 p-3 rounded-2xl rounded-tl-none">
+                        <div class="flex space-x-1">
+                            <div class="w-2 h-2 bg-purple-600 rounded-full typing-dot"></div>
+                            <div class="w-2 h-2 bg-purple-600 rounded-full typing-dot"></div>
+                            <div class="w-2 h-2 bg-purple-600 rounded-full typing-dot"></div>
+                        </div>
+                    </div>
+                `;
+                messages.appendChild(typingDiv);
+                messages.scrollTop = messages.scrollHeight;
+                
+                // Lisa response
+                setTimeout(() => {
+                    document.getElementById('typing').remove();
+                    
+                    const responses = {
+                        'unsafe': "Stay calm. Press the SOS button immediately and move to the nearest crowded place. I'm here to help.",
+                        'safe': "I can help you check area safety. Use the search bar at the top or ask me about specific locations.",
+                        'help': "I can guide you with:\n• Safety tips\n• Route recommendations\n• Emergency procedures\n• App features\nWhat do you need?",
+                        'tips': "Safety Tips:\n1. Share your live location with trusted contacts\n2. Avoid isolated areas after dark\n3. Keep emergency numbers on speed dial\n4. Use well-lit, crowded routes\n5. Trust your instincts",
+                        'route': "To check route safety, use the Route Safety Checker section. Enter your source and destination for a detailed safety analysis including crowd levels and risk zones.",
+                        'hi': "Hello! I'm Lisa, your AI safety companion. How can I assist you today?",
+                        'hello': "Hi there! Ready to help you travel safely. What would you like to know?"
+                    };
+                    
+                    let reply = "I'm here to help with safety tips, route advice, and emergency guidance. Could you be more specific about what you need?";
+                    const lower = text.toLowerCase();
+                    
+                    for (let key in responses) {
+                        if (lower.includes(key)) {
+                            reply = responses[key];
+                            break;
+                        }
+                    }
+                    
+                    const lisaDiv = document.createElement('div');
+                    lisaDiv.className = 'flex items-start space-x-2 fade-in';
+                    lisaDiv.innerHTML = `
+                        <div class="bg-purple-100 dark:bg-purple-900/30 p-3 rounded-2xl rounded-tl-none max-w-[80%]">
+                            <p class="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-line">${reply}</p>
+                            <span class="text-xs text-gray-500 mt-1 block">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
+                    `;
+                    messages.appendChild(lisaDiv);
+                    messages.scrollTop = messages.scrollHeight;
+                }, 1500);
+            }, 500);
+        }
+    </script>
+</body>
+</html>
         .chat-message {
             max-width: 80%;
             word-wrap: break-word;
